@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>वैदेही एंटरप्राइजेज बिलिंग</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@500&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+padding:0;
+background:#121212;
+font-family:'Hind', Arial, sans-serif;
+color:#fff;
+}
+.app{
+max-width:420px;
+margin:auto;
+min-height:100vh;
+padding:15px;
+box-sizing:border-box;
+}
+.header{
+text-align:center;
+font-size:28px;
+letter-spacing:1px;
+color:#00e676;
+margin-bottom:15px;
+font-weight:bold;
+}
+.card{
+background:#1e1e1e;
+border-radius:12px;
+padding:15px;
+box-shadow:0 0 10px rgba(0,0,0,0.6);
+}
+input{
+width:100%;
+padding:10px;
+margin-bottom:10px;
+border:none;
+border-radius:8px;
+background:#2c2c2c;
+color:white;
+font-size:15px;
+}
+input::placeholder{color:#aaa;}
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+margin-top:8px;
+}
+.add{background:#00c853;color:black;}
+.reset{background:#d50000;color:white;}
+.share{background:#25D366;color:black;}
+
+.list{
+margin-top:15px;
+background:#1e1e1e;
+border-radius:12px;
+padding:10px;
+}
+.list-header,.row{
+display:flex;
+justify-content:space-between;
+font-size:14px;
+}
+.list-header{
+font-weight:bold;
+color:#00e676;
+border-bottom:1px solid #333;
+padding-bottom:6px;
+margin-bottom:6px;
+}
+.row{
+padding:4px 0;
+border-bottom:1px dashed #333;
+}
+.total{
+text-align:center;
+font-size:22px;
+margin-top:15px;
+color:#00e676;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<div class="header">वैदेही एंटरप्राइजेज</div>
+
+<div class="card">
+<input type="text" id="item" placeholder="सामान का नाम">
+<input type="number" id="qty" placeholder="मात्रा / संख्या">
+<input type="number" id="rate" placeholder="प्रति यूनिट दर">
+<button class="add" onclick="addItem()">➕ सामान जोड़ें</button>
+</div>
+
+<div class="list">
+<div class="list-header">
+<span>सामान</span>
+<span>मात्रा</span>
+<span>राशि ₹</span>
+</div>
+<div id="rows"></div>
+</div>
+
+<div class="total">
+कुल राशि : ₹ <span id="total">0</span>
+</div>
+
+<button class="share" onclick="shareWhatsApp()">📤 व्हाट्सऐप पर भेजें</button>
+<button class="reset" onclick="resetBill()">रीसेट करें</button>
+
+</div>
+
+<script>
+let total = 0;
+
+function addItem(){
+let item = document.getElementById("item").value;
+let qty = parseFloat(document.getElementById("qty").value);
+let rate = parseFloat(document.getElementById("rate").value);
+
+if(item=="" || isNaN(qty) || isNaN(rate)){
+alert("कृपया सभी जानकारी भरें");
+return;
+}
+
+let amount = qty * rate;
+total += amount;
+
+document.getElementById("rows").innerHTML += `
+<div class="row">
+<span>${item}</span>
+<span>${qty}</span>
+<span>₹${amount}</span>
+</div>`;
+
+document.getElementById("total").innerText = total;
+
+document.getElementById("item").value="";
+document.getElementById("qty").value="";
+document.getElementById("rate").value="";
+}
+
+function resetBill(){
+total = 0;
+document.getElementById("rows").innerHTML="";
+document.getElementById("total").innerText="0";
+}
+
+function shareWhatsApp(){
+let rows = document.querySelectorAll(".row");
+if(rows.length==0){
+alert("कोई सामान जोड़ा नहीं गया है");
+return;
+}
+
+let msg = "🧾 *वैदेही एंटरप्राइजेज बिल*\n\n";
+msg += "सामान | मात्रा | राशि\n";
+msg += "-------------------\n";
+
+rows.forEach(row=>{
+let c = row.querySelectorAll("span");
+msg += `${c[0].innerText} | ${c[1].innerText} | ₹${c[2].innerText.replace("₹","")}\n`;
+});
+
+msg += "-------------------\n";
+msg += `*कुल राशि : ₹${document.getElementById("total").innerText}*\n\n`;
+msg += "🙏 धन्यवाद";
+
+let url = "https://wa.me/?text=" + encodeURIComponent(msg);
+window.open(url,"_blank");
+}
+</script>
+
+</body>
+</html>
